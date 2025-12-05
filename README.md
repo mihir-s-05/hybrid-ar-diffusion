@@ -56,20 +56,21 @@ Docker support has been removed; use local installs or your own containerization
 # 1) Download datasets
 bash scripts/download_datasets.sh
 
-# 2) Run inference on HumanEval
+# 2) Run inference on HumanEval (writes to results/humaneval/...)
 python -m src.evaluation.evaluate_code \
   --task humaneval \
   --ar_model Qwen/Qwen2.5-Coder-7B-Instruct \
   --max_refinements 3 \
-  --output_dir results/humaneval_hybrid
+  --output_dir results
 ```
+Hybrid pipeline is wired to the HumanEval harness for code; use `--baseline_only` or swap in `MBPPVerifier`/`CodeVerifier` if you need MBPP.
 
 ## Components
 
 - **AR Generator**: Autoregressive draft generation with Chain-of-Thought
-- **Verifiers**: Code execution (unit tests) and math evaluation. Sandbox modes: `subprocess`, `restricted` (RestrictedPython), and `kernel` (POSIX rlimits). Docker mode has been removed.
+- **Verifiers**: Code execution (unit tests) and math evaluation. Sandbox modes: `subprocess`, `restricted` (RestrictedPython), and `kernel` (POSIX rlimits). Docker mode has been removed. The hybrid pipeline currently instantiates the HumanEval harness for code; wire `MBPPVerifier`/`CodeVerifier` manually if you need MBPP.
 - **PRM**: Process Reward Model for step-level confidence scoring
-- **Diffusion Editor**: Masked diffusion model for block-level refinement
+- **Diffusion Editor**: Masked diffusion model for block-level refinement; falls back to prompt-based editing if diffusion weights or mask tokens are unavailable.
 - **Hybrid Pipeline**: Orchestrates the full generate-verify-refine loop
 
 ## Project Structure

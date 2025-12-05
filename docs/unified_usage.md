@@ -3,7 +3,7 @@
 ## What this skeleton provides
 - Shared interfaces for transformer AR drafting, transformer-based diffusion refinement, PRM scoring, and a switching controller.
 - A pipeline that can accept/refine/regenerate on-the-fly for code or math tasks.
-- CLI demo (`python -m unified.cli`) using stub components.
+- CLI demo (`python -m src.unified.cli`) using stub components.
 
 ## Where to look
 - Configs: `src/unified/config.py`
@@ -20,8 +20,8 @@
 
 ## Running the CLI demo
 ```bash
-python -m unified.cli --task code --prompt "def add(a, b):" --max_refinements 2
-python -m unified.cli --task math --prompt "Solve 1+1" --expected "2"
+python -m src.unified.cli --task code --prompt "def add(a, b):" --max_refinements 2
+python -m src.unified.cli --task math --prompt "Solve 1+1" --expected "2"
 ```
 
 ## Plugging real models
@@ -37,6 +37,7 @@ python -m unified.cli --task math --prompt "Solve 1+1" --expected "2"
 
 ## Notes
 - All stubs are CPU-friendly; real models will require GPU.
+- Verifier stubs are heuristic only (no code execution or symbolic math); replace them to get real correctness checks.
 - No training code is active by default; training stubs illustrate loss wiring.
 
 

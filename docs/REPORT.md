@@ -24,11 +24,11 @@ User prompt → AR Generator → Draft → Verifier
                               Re-verify (loop)
 ```
 - Orchestration lives in `src/inference/hybrid_pipeline.py`.
-- Tasks: code (HumanEval/MBPP style) or math (GSM8K/MATH style).
+- Tasks: code (HumanEval harness wired by default; MBPP requires swapping in `MBPPVerifier`/`CodeVerifier`) or math (GSM8K/MATH style).
 
 ## Control flow (HybridPipeline.generate)
 1) **Draft**: AR generator produces a chain-of-thought response and an extracted answer plus block splits.  
-2) **Verify**: Code → run sandboxed tests (HumanEval/MBPP); Math → numeric/symbolic check with tolerance.  
+2) **Verify**: Code → HumanEval harness (swap in `MBPPVerifier`/`CodeVerifier` for other test suites); Math → numeric/symbolic check with tolerance.  
 3) If pass → return result (tracks whether it passed on first try).  
 4) If fail → score blocks with PRM and overall solution score.  
 5) **Decision** (`DecisionController`):  
@@ -45,7 +45,7 @@ User prompt → AR Generator → Draft → Verifier
   - Qwen chat models by default (code or math variants).  
   - Formats prompts with optional CoT; extracts answer (code block or numeric) and splits into logical blocks (functions/statements) or reasoning steps.
 - **Verifiers (`src/verifiers/*`)**  
-  - Code: `HumanEvalVerifier`, `MBPPVerifier`, or generic `CodeVerifier`; sandbox modes `subprocess`, `restricted` (RestrictedPython), `kernel` (POSIX rlimits). Docker support has been removed.  
+  - Code: `HumanEvalVerifier` is instantiated for the hybrid pipeline; `MBPPVerifier`/`CodeVerifier` are available for MBPP or custom tests. Sandbox modes: `subprocess`, `restricted` (RestrictedPython), `kernel` (POSIX rlimits). Docker support is not implemented.  
   - Math: numeric comparison with tolerance, symbolic comparison via Sympy in a subprocess (tolerant of boxed/latex patterns).
 - **Process Reward Model (`src/models/prm.py`)**  
   - Scores steps and blocks; supports token-classification PRM or prompt-based fallback.  
@@ -74,7 +74,7 @@ User prompt → AR Generator → Draft → Verifier
   - Pair collection (`src/training/collect_pairs.py`, `src/data/wrong_right_collector.py`): sample AR outputs, verify, pair failing samples with passing ones (or canonical solutions), optionally align blocks.
 
 ## Evaluation and usage
-- Code: `python -m src.evaluation.evaluate_code --task humaneval|mbpp ...`  
+- Code: `python -m src.evaluation.evaluate_code --task humaneval|mbpp ...` (hybrid path uses HumanEval verification; MBPP requires swapping in `MBPPVerifier`/`CodeVerifier` or running with `--baseline_only`.)  
 - Math: `python -m src.evaluation.evaluate_math --task gsm8k|math ...`  
 - Batch runner: `scripts/run_evaluation.py` to loop tasks with shared settings.  
 - Baselines (no refinement) available in the same modules for comparison.
@@ -90,7 +90,7 @@ User prompt → AR Generator → Draft → Verifier
 - Sandbox mode trade-offs:  
   - `subprocess` is default and fastest;  
   - `restricted` adds AST guards but can break valid code;  
-  - `kernel` uses POSIX rlimits for CPU/memory/files without a container runtime (POSIX-only).  
+  - `kernel` uses POSIX rlimits for CPU/memory/files; it is unavailable on Windows/other non-POSIX systems.  
 - Math symbolic checking runs in a subprocess for safety; can disable symbolic via config.
 
 ## Limitations and trade-offs
