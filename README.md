@@ -10,7 +10,7 @@ This system only refines outputs that fail external verification—it does not a
 
 ```
 ┌─────────────────┐     ┌──────────────┐     ┌─────────────────┐
-│  AR Generator   │────▶│   Verifier   │────▶│  Pass? Return   │
+│  AR Generator   │────▶│   Verifier   │────▶│  Pass? Return  │
 │  (Qwen2.5-7B)   │     │  (Unit Tests │     │                 │
 └─────────────────┘     │   / Math)    │     └─────────────────┘
                         └──────────────┘
