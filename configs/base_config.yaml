@@ -1,0 +1,58 @@
+# Base Configuration for Hybrid AR-Diffusion System
+
+# Model settings
+models:
+  ar_generator:
+    name: "Qwen/Qwen2.5-Coder-7B-Instruct"
+    dtype: "bfloat16"
+    max_new_tokens: 1024
+    device_map: "auto"
+
+  prm:
+    name: "Qwen/Qwen2.5-Math-7B-PRM800K"
+    dtype: "bfloat16"
+    step_separator: "\n"
+    step_token: "<extra_0>"
+
+  diffusion_editor:
+    name: "GSAI-ML/LLaDA-8B-Instruct"
+    dtype: "bfloat16"
+    mask_token_id: 126336
+
+# Refinement settings
+refinement:
+  max_iterations: 3
+  prm_threshold: 0.5
+  blocks_per_iteration: 2
+  denoising_steps: 8
+  temperature: 0.0
+  guidance_scale: 1.0
+
+# Block tokenization
+blocks:
+  default_size: 64
+  min_size: 16
+  max_size: 128
+
+# Verification
+verification:
+  timeout: 10
+  max_retries: 1
+  sandbox_mode: "kernel"  # options: subprocess | restricted | kernel (resource-limited)
+
+# Training
+training:
+  learning_rate: 2e-5
+  warmup_ratio: 0.1
+  num_epochs: 3
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  bf16: true
+  gradient_checkpointing: true
+
+# Logging
+logging:
+  wandb_project: "hybrid-ar-diffusion"
+  log_steps: 10
+  save_steps: 500
+  eval_steps: 500

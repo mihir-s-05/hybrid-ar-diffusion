@@ -1,0 +1,58 @@
+# Math Reasoning Configuration
+# Inherits from base_config.yaml
+
+_base_: base_config.yaml
+
+# Task-specific settings
+task:
+  type: "math"
+  include_cot: true
+
+# Model overrides for math tasks
+models:
+  ar_generator:
+    name: "Qwen/Qwen2.5-Math-7B-Instruct"
+    system_prompt: "You are a math expert. Solve problems step by step."
+
+  prm:
+    name: "Qwen/Qwen2.5-Math-7B-PRM800K"
+    step_separator: "\n"
+
+# Block settings for math (reasoning steps)
+blocks:
+  default_size: 32
+  split_by: "step"  # Split by reasoning steps
+  min_size: 8
+
+# Verification settings
+verification:
+  type: "numeric"
+  tolerance: 1e-6
+  symbolic_check: true
+  sandbox_mode: "kernel"
+
+# Datasets
+datasets:
+  train:
+    - name: "openai/gsm8k"
+      split: "train"
+    - name: "hendrycks/competition_math"
+      split: "train"
+  eval:
+    - name: "openai/gsm8k"
+      split: "test"
+    - name: "hendrycks/competition_math"
+      split: "test"
+
+# PRM training data
+prm_training:
+  dataset: "peiyi9979/math-shepherd-mistral-7b-prm"
+  step_labels: true
+
+# Evaluation metrics
+evaluation:
+  metrics:
+    - "accuracy"
+    - "repair_success_rate"
+    - "regression_rate"
+    - "avg_refinements"

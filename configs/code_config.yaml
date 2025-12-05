@@ -1,0 +1,50 @@
+# Code Generation Configuration
+# Inherits from base_config.yaml
+
+_base_: base_config.yaml
+
+# Task-specific settings
+task:
+  type: "code"
+  include_cot: true
+
+# Model overrides for code tasks
+models:
+  ar_generator:
+    name: "Qwen/Qwen2.5-Coder-7B-Instruct"
+    system_prompt: "You are an expert programmer. Write clean, correct Python code."
+
+# Block settings for code
+blocks:
+  default_size: 64
+  split_by: "logical"  # Split by functions/statements
+  min_size: 16
+
+# Verification settings
+verification:
+  type: "unit_test"
+  timeout: 10
+  sandbox_mode: "kernel"
+
+# Datasets
+datasets:
+  train:
+    - name: "openai/openai_humaneval"
+      split: "train"
+    - name: "google-research-datasets/mbpp"
+      split: "train"
+  eval:
+    - name: "openai/openai_humaneval"
+      split: "test"
+    - name: "google-research-datasets/mbpp"
+      split: "test"
+
+# Evaluation metrics
+evaluation:
+  metrics:
+    - "pass@1"
+    - "pass@k"
+    - "repair_success_rate"
+    - "regression_rate"
+    - "avg_refinements"
+  k_values: [1, 5, 10]

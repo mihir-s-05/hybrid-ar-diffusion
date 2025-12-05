@@ -1,0 +1,38 @@
+# Example config for unified transformer AR + diffusion (code)
+generator:
+  name: "sshleifer/tiny-gpt2"
+  dtype: "float32"
+  device: "cpu"
+  max_new_tokens: 128
+  temperature: 0.0
+  top_p: 1.0
+
+editor:
+  name: "prajjwal1/bert-tiny"
+  dtype: "float32"
+  device: "cpu"
+  mask_token_id: 103
+
+prm:
+  name: "stub-prm"
+  dtype: "float32"
+  device: "cpu"
+
+verifier:
+  name: "stub-verifier"
+
+task:
+  task_type: "code"
+  include_cot: true
+  block_size: 64
+  block_min_size: 16
+  block_max_size: 128
+  block_split_by: "logical"
+
+switching:
+  max_refinements: 2
+  max_regenerations: 1
+  prm_threshold: 0.5
+  blocks_per_iteration: 2
+  min_improvement: 0.05
+
